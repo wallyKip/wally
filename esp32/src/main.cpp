@@ -237,18 +237,19 @@ void setPixel(int x, int y, bool aan) {
    ========================================================= */
 void updateTankMatrix() {
   float somTank = tempTankBoven + tempTankMidden + tempTankOnder;
-  int rijenAan = 0;
+  int rijenAan;
 
-  if (somTank > 180) rijenAan = 8;
-  else if (somTank > 167) rijenAan = 7;
-  else if (somTank > 154) rijenAan = 6;
-  else if (somTank > 141) rijenAan = 5;
-  else if (somTank > 128) rijenAan = 4;
-  else if (somTank > 111) rijenAan = 3;
-  else if (somTank > 98)  rijenAan = 2;
-  else if (somTank > 90)  rijenAan = 1;
+  if (somTank < 120) {
+    rijenAan = 0;
+  } else if (somTank > 200) {
+    rijenAan = 8;
+  } else {
+    // lineair: 120 -> 0 rijen, 200 -> 8 rijen
+    rijenAan = (int)((somTank - 120.0) * 8.0 / 80.0 + 0.5); // afronden
+    if (rijenAan < 0) rijenAan = 0;
+    if (rijenAan > 8) rijenAan = 8;
+  }
 
-  // Kolom 1 en 2 (nu 0-1 want we beginnen bij 0)
   for (int y = 7; y >= 8 - rijenAan; y--) {
     setPixel(0, y, true);  // Kolom 1
     setPixel(1, y, true);  // Kolom 2
@@ -256,13 +257,19 @@ void updateTankMatrix() {
 }
 
 void updateWWMatrix() {
-  int rijenAan = 0;
+  int rijenAan;
 
-  if (tempWW <= 35) rijenAan = 0;
-  else if (tempWW >= 50) rijenAan = 8;
-  else rijenAan = map(tempWW, 35, 50, 1, 7);
+  if (tempWW < 45) {
+    rijenAan = 0;
+  } else if (tempWW > 60) {
+    rijenAan = 8;
+  } else {
+    // lineair: 45 -> 0 rijen, 60 -> 8 rijen
+    rijenAan = (int)((tempWW - 45.0) * 8.0 / 15.0 + 0.5);
+    if (rijenAan < 0) rijenAan = 0;
+    if (rijenAan > 8) rijenAan = 8;
+  }
 
-  // Kolom 7 en 8 (nu 6-7)
   for (int y = 7; y >= 8 - rijenAan; y--) {
     setPixel(6, y, true);  // Kolom 7
     setPixel(7, y, true);  // Kolom 8
@@ -338,22 +345,19 @@ void updateSmileyMatrix() {
   }
   
   // Ogen op basis van somTank
-  if (somTank > 150) {
-    // Grote ogen (2x2 pixels elk) - somTank > 150
-    // Linker oog (kolom 1-2, rij 4-5)
+  if (somTank > 180) {
+    // Grote ogen (2x2 pixels elk)
     setPixel(9, 4, true);
     setPixel(8+2, 4, true);
     setPixel(9, 5, true);
     setPixel(8+2, 5, true);
-    
-    // Rechter oog (kolom 5-6, rij 4-5)
+
     setPixel(8+5, 4, true);
     setPixel(8+6, 4, true);
     setPixel(8+5, 5, true);
     setPixel(8+6, 5, true);
-    
   } else {
-    // Kleine ogen (1 pixel elk) - somTank ≤ 150
+    // Kleine ogen (1 pixel elk)
     setPixel(8+2, 5, true);  // Linker oog
     setPixel(8+5, 5, true);  // Rechter oog
   }
@@ -366,29 +370,29 @@ void updateSmileyMatrix() {
   }
   
   // Mond op basis van somTank
-  if (somTank > 128) {
-    // :) - Blije mond (oprijgende hoeken)
+if (somTank > 140) {
+    // :) Blije mond
     for (int x = 2; x <= 5; x++) {
-      setPixel(8+x, 1, true);  // Basis mondlijn
-    }
-    setPixel(9, 2, true);  // Linker mondhoek omhoog
-    setPixel(8+6, 2, true);  // Rechter mondhoek omhoog
-    
-  } else if (somTank > 98) {
-    // :| - Neutrale mond (rechte lijn)
-    for (int x = 2; x <= 5; x++) {
-      setPixel(8+x, 2, true);  // Rechte mondlijn
+      setPixel(8+x, 1, true);
     }
     setPixel(9, 2, true);
-    setPixel(8+6, 2, true);  
-    
-  } else {
-    // :( - Bedroefde mond (neergaande hoeken)
+    setPixel(8+6, 2, true);
+
+  } else if (somTank > 100) {
+    // :| Neutrale mond
     for (int x = 2; x <= 5; x++) {
-      setPixel(8+x, 2, true);  // Basis mondlijn
+      setPixel(8+x, 2, true);
     }
-    setPixel(9, 1, true);  // Linker mondhoek omlaag
-    setPixel(8+6, 1, true);  // Rechter mondhoek omlaag
+    setPixel(9, 2, true);
+    setPixel(8+6, 2, true);
+
+  } else {
+    // :( Bedroefde mond
+    for (int x = 2; x <= 5; x++) {
+      setPixel(8+x, 2, true);
+    }
+    setPixel(9, 1, true);
+    setPixel(8+6, 1, true);
   }
 }
 
