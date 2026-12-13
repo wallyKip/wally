@@ -20,7 +20,7 @@ SWITCH_INTERVAL = timedelta(minutes=5)
 
 # HYSTERESIS INSTELLINGEN
 TEMP_WATER_AAN = 58.0   # Relay AAN als water < 58°C
-TEMP_WATER_UIT = 60.0   # Relay UIT als water > 60°C
+TEMP_WATER_UIT = 64.0   # Relay UIT als water > 64°C
 TEMP_TANK_AAN = 65.0    # Relay AAN als tank > 65°C 
 TEMP_WALLY = 75.0   # NIEUW: Relay AAN als Wally > 75°C
 
